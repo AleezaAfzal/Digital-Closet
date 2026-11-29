@@ -1,0 +1,230 @@
+@{
+    ViewData["Title"] = "Vestaire";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="slider-root" id="sliderRoot">
+
+    <!-- PANEL 1 — HERO -->
+    <div class="panel" id="panel-0">
+        <div class="panel-bg panel-bg--hero"></div>
+        <div class="panel-overlay"></div>
+        <div class="panel-content center">
+            <p class="eyebrow anim-fadeup" style="--d:.1s">Your Digital Wardrobe</p>
+            <h1 class="hero-title">
+                <span class="cr" style="--d:.25s">V</span><span class="cr" style="--d:.32s">e</span><span class="cr" style="--d:.39s">s</span><span class="cr" style="--d:.46s">t</span><span class="cr" style="--d:.53s">a</span><span class="cr" style="--d:.60s">i</span><span class="cr" style="--d:.67s">r</span><span class="cr" style="--d:.74s">e</span>
+            </h1>
+            <p class="hero-sub anim-fadeup" style="--d:.9s">
+                Organize, style, and track every piece you own &mdash; all in one place.
+            </p>
+        </div>
+        <div class="scroll-cue">
+            <div class="scroll-cue__line"></div>
+
+        </div>
+    </div>
+
+    <!-- PANEL 2 — VISION -->
+    <div class="panel" id="panel-1">
+        <div class="panel-content center">
+            <span class="tag rv-rotate">Our Vision</span>
+
+            <div class="line-mask-wrap">
+                <h2 class="line-mask-heading">
+                    <span class="lm"><span class="lm__inner">Your wardrobe,</span></span>
+                    <span class="lm lm--accent"><span class="lm__inner">reimagined.</span></span>
+                </h2>
+            </div>
+
+            <p class="body-copy rv-fade" style="--d:.2s">
+                Vestaire is built for people who love fashion and want clarity — a digital
+                closet that helps you wear more of what you own, discover new combinations,
+                and never forget a favourite piece again.
+            </p>
+        </div>
+    </div>
+
+    <!-- PANEL 3 — FEATURES -->
+    <div class="panel" id="panel-2">
+        <div class="panel-content center">
+            <span class="tag rv-rotate">What We Offer</span>
+
+            <div class="feature-list">
+                <div class="feature-row rv-left" style="--d:0s">
+                    <span class="f-num">01</span>
+                    <div class="f-body">
+                        <h3 class="f-title">Catalogue Everything</h3>
+                        <p class="f-desc">Snap a photo, add details, and instantly build your digital inventory in minutes.</p>
+                    </div>
+                </div>
+                <div class="feature-row rv-left" style="--d:.15s">
+                    <span class="f-num">02</span>
+                    <div class="f-body">
+                        <h3 class="f-title">Discover Outfits</h3>
+                        <p class="f-desc">Surface combinations drawn entirely from pieces you already own.</p>
+                    </div>
+                </div>
+                <div class="feature-row rv-left" style="--d:.3s">
+                    <span class="f-num">03</span>
+                    <div class="f-body">
+                        <h3 class="f-title">Track &amp; Reflect</h3>
+                        <p class="f-desc">See which pieces you reach for and which you neglect, then shop with intention.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 4 — SPIN RING -->
+    <div class="panel" id="panel-3">
+        <div class="panel-content center">
+            <div class="ring-wrap rv-fade">
+                <div class="ring" id="spinRing">
+                    <svg viewBox="0 0 200 200" class="ring-svg">
+                        <defs>
+                            <path id="rp" d="M100,100 m-75,0 a75,75 0 1,1 150,0 a75,75 0 1,1 -150,0" />
+                        </defs>
+                        <text class="ring-text">
+                            <textPath href="#rp" startOffset="0%">VESTAIRE · YOUR WARDROBE · REIMAGINED · VESTAIRE ·</textPath>
+                        </text>
+                    </svg>
+                    <div class="ring-center">V</div>
+                </div>
+            </div>
+            <blockquote class="quote rv-fade" style="--d:.2s">
+                "Your sense of style reflects your mentality and personality. Make it unforgettable!!"
+            </blockquote>
+            <p class="panel-hint rv-fade" style="--d:.4s">Almost there &rarr;</p>
+        </div>
+    </div>
+
+    <!-- PANEL 5 — CTA -->
+    <div class="panel panel--cta" id="panel-4">
+        <div class="panel-bg panel-bg--cta"></div>
+        <div class="panel-overlay panel-overlay--cta"></div>
+        <div class="panel-content center">
+            <span class="tag rv-rotate">Join Vestaire</span>
+            <div class="line-mask-wrap">
+                <h2 class="cta-heading">
+                    <span class="lm"><span class="lm__inner">Your wardrobe is</span></span>
+                    <span class="lm lm--accent"><span class="lm__inner">waiting for you.</span></span>
+                </h2>
+            </div>
+            <p class="cta-sub rv-fade" style="--d:.2s">
+                Start organising, discovering, and wearing your wardrobe with purpose.
+            </p>
+            <div class="cta-btns rv-fade" style="--d:.35s">
+                <a asp-controller="Account" asp-action="Register" class="btn-primary">Get Started</a>
+                <a asp-controller="Account" asp-action="Login" class="btn-ghost">Log In</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- NEXT ARROW -->
+<button class="nav-arrow" id="navArrow" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6" />
+    </svg>
+</button>
+
+<!-- HORIZONTAL DOTS -->
+<nav class="dot-nav" id="dotNav" aria-label="Slide navigation">
+    <button class="dot active" data-i="0"></button>
+    <button class="dot" data-i="1"></button>
+    <button class="dot" data-i="2"></button>
+    <button class="dot" data-i="3"></button>
+    <button class="dot" data-i="4"></button>
+</nav>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            const TOTAL = 5, DUR = 850;
+            let cur = 0, busy = false;
+
+            const root    = document.getElementById('sliderRoot');
+            const arrow   = document.getElementById('navArrow');
+            const dotBtns = document.querySelectorAll('.dot');
+            const spinRing = document.getElementById('spinRing');
+            const panels  = document.querySelectorAll('.panel');
+
+            function goTo(idx) {
+                if (busy) return;
+                idx = Math.max(0, Math.min(TOTAL - 1, idx));
+                if (idx === cur) return;
+                busy = true;
+                cur  = idx;
+
+                root.style.transform = `translateX(-${cur * 100}vw)`;
+                dotBtns.forEach((d, i) => d.classList.toggle('active', i === cur));
+
+                if (cur === TOTAL - 1) {
+                    arrow.classList.add('arrow--hidden');
+                } else {
+                    arrow.classList.remove('arrow--hidden');
+                }
+
+                setTimeout(() => { triggerPanel(panels[cur]); busy = false; }, DUR);
+            }
+
+            function triggerPanel(panel) {
+                if (!panel) return;
+                panel.querySelectorAll('.rv-fade, .rv-left, .rv-rotate, .lm')
+                     .forEach(el => el.classList.add('in'));
+                panel.querySelectorAll('.pb-fill').forEach(b => b.style.width = b.dataset.w + '%');
+                panel.querySelectorAll('.pb-val').forEach(v => counter(v, +v.dataset.t));
+            }
+
+            function counter(el, target) {
+                let n = 0;
+                const step = Math.max(1, Math.ceil(target / 60));
+                const id = setInterval(() => {
+                    n = Math.min(n + step, target);
+                    el.textContent = n + '%';
+                    if (n >= target) clearInterval(id);
+                }, 18);
+            }
+
+            arrow.addEventListener('click', () => goTo(cur + 1));
+            dotBtns.forEach(d => d.addEventListener('click', () => goTo(+d.dataset.i)));
+
+            let wCool = false;
+            window.addEventListener('wheel', e => {
+                e.preventDefault();
+                if (wCool || busy) return;
+                wCool = true;
+                setTimeout(() => wCool = false, DUR + 120);
+                (e.deltaY > 0 || e.deltaX > 0) ? goTo(cur + 1) : goTo(cur - 1);
+            }, { passive: false });
+
+            window.addEventListener('keydown', e => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur + 1);
+                if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(cur - 1);
+            });
+
+            let tx = 0, ty = 0;
+            window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+            window.addEventListener('touchend', e => {
+                const dx = tx - e.changedTouches[0].clientX;
+                const dy = ty - e.changedTouches[0].clientY;
+                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) dx > 0 ? goTo(cur + 1) : goTo(cur - 1);
+                else if (dy > 40) goTo(cur + 1);
+            }, { passive: true });
+
+            /* Spin ring continuous */
+            let deg = 0, last = 0;
+            (function raf(ts) {
+                if (cur === 3) { deg += (ts - last) * 0.035; if (spinRing) spinRing.style.transform = `rotate(${deg}deg)`; }
+                last = ts;
+                requestAnimationFrame(raf);
+            })(0);
+
+            triggerPanel(panels[0]);
+        })();
+    </script>
+}

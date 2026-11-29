@@ -1,0 +1,260 @@
+@using Vestaire.Models
+@{
+    ViewData["Title"] = "Plan";
+    var plans = ViewBag.Plans as List<Plan> ?? new List<Plan>();
+    var looks = ViewBag.Looks as List<Look> ?? new List<Look>();
+    var year = (int)(ViewBag.Year ?? DateTime.Now.Year);
+    var month = (int)(ViewBag.Month ?? DateTime.Now.Month);
+    var todayKey = ViewBag.TodayKey as string ?? DateTime.Now.ToString("yyyy-MM-dd");
+    var selectedDate = ViewBag.SelectedDate as string ?? todayKey;
+    var firstDay = new DateTime(year, month, 1);
+    var daysInMonth = DateTime.DaysInMonth(year, month);
+    var startOffset = (int)firstDay.DayOfWeek;
+
+    var selectedPlan = plans.FirstOrDefault(p => p.DateKey == selectedDate);
+    var selectedLook = selectedPlan != null ? looks.FirstOrDefault(l => l.Id == selectedPlan.LookId) : null;
+}
+
+<div class="plan-page">
+
+    <!-- Page Header -->
+    <div class="plan-header">
+        <div>
+            <span class="plan-eyebrow">Outfit Planner</span>
+            <h1 class="plan-title">Plan</h1>
+        </div>
+    </div>
+
+    <div class="plan-layout">
+
+        <!-- LEFT: Calendar -->
+        <div class="plan-calendar-col">
+
+            <!-- Month Nav -->
+            <div class="plan-month-nav">
+                <a href="?month=@(firstDay.AddMonths(-1).ToString("yyyy-MM"))&date=@selectedDate" class="plan-month-arrow">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+                <span class="plan-month-label">@firstDay.ToString("MMMM yyyy")</span>
+                <a href="?month=@(firstDay.AddMonths(1).ToString("yyyy-MM"))&date=@selectedDate" class="plan-month-arrow">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Day Headers -->
+            <div class="plan-cal-head">
+                @foreach (var d in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
+                {
+                    <div class="plan-cal-dayname">@d</div>
+                }
+            </div>
+
+            <!-- Calendar Grid -->
+            <div class="plan-cal-grid" id="planCalendarGrid">
+                @for (var i = 0; i < startOffset; i++)
+                {
+                    <div class="plan-cal-cell plan-cal-cell--empty"></div>
+                }
+                @for (var d = 1; d <= daysInMonth; d++)
+                {
+                    var dateKey = new DateTime(year, month, d).ToString("yyyy-MM-dd");
+                    var plan = plans.FirstOrDefault(p => p.DateKey == dateKey);
+                    var look = plan != null ? looks.FirstOrDefault(l => l.Id == plan.LookId) : null;
+                    var isToday = dateKey == todayKey;
+                    var isSelected = dateKey == selectedDate;
+
+                    <div data-date="@dateKey"
+                       class="plan-cal-cell plan-cal-cell-interactive @(isToday ? "plan-cal-cell--today" : "") @(isSelected ? "plan-cal-cell--selected" : "")"
+                       role="button">
+                        <a href="?month=@(year)-@(month.ToString("00"))&date=@dateKey" class="plan-cal-cell-link">
+                            <span class="plan-cal-num">@d</span>
+                            @if (look != null)
+                            {
+                                <span class="plan-cal-dot" title="@look.Name"></span>
+                                <span class="plan-cal-lookname">@look.Name</span>
+                            }
+                        </a>
+                    </div>
+                }
+            </div>
+
+        </div>
+
+        <!-- RIGHT: Sidebar -->
+        <div class="plan-sidebar">
+
+            <!-- Selected Date Label -->
+            <div class="plan-sidebar-date">
+                <span class="plan-sidebar-eyebrow">Selected Date</span>
+                <span class="plan-sidebar-datevalue">
+                    @(DateTime.TryParse(selectedDate, out var parsedDate)
+                                        ? parsedDate.ToString("dddd, MMMM d")
+                                        : selectedDate)
+                </span>
+            </div>
+
+            <div class="plan-divider"></div>
+
+            <!-- Planned Look -->
+            <div class="plan-sidebar-section">
+                <span class="plan-sidebar-label">Planned Look</span>
+                @if (selectedLook != null && selectedPlan != null)
+                {
+                    <div class="plan-look-card">
+                        @if (!string.IsNullOrEmpty(selectedLook.CanvasImageData))
+                        {
+                            <img src="@selectedLook.CanvasImageData" alt="@selectedLook.Name" class="plan-look-preview" />
+                        }
+                        <div class="plan-look-info">
+                            <span class="plan-look-name">@selectedLook.Name</span>
+                            <span class="plan-look-meta">@selectedLook.ItemIds.Count item@(selectedLook.ItemIds.Count == 1 ? "" : "s")</span>
+                        </div>
+                        <form method="post" asp-action="Remove" asp-route-planId="@selectedPlan.Id">
+                            <button type="submit" class="plan-remove-btn" title="Remove">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                                    <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="plan-look-empty">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
+                            <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                        <span>No look planned</span>
+                    </div>
+                }
+            </div>
+
+            <div class="plan-divider"></div>
+
+            <!-- Assign Look -->
+            <div class="plan-sidebar-section">
+                <span class="plan-sidebar-label">Assign a Look</span>
+                @if (looks.Any())
+                {
+                    <form method="post" asp-action="Assign" class="plan-assign-form">
+                        <input type="hidden" name="dateKey" value="@selectedDate" />
+                        <select name="lookId" class="plan-select">
+                            <option value="">Pick a look...</option>
+                            @foreach (var l in looks)
+                            {
+                                <option value="@l.Id">@l.Name</option>
+                            }
+                        </select>
+                        <button type="submit" class="plan-assign-btn">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                                <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                            Assign
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <p class="plan-no-looks">
+                        No looks available.
+                        <a asp-controller="Look" asp-action="Create" class="plan-create-link">Create one →</a>
+                    </p>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Context Menu -->
+<div id="planContextMenu" class="plan-context-menu" style="display: none;">
+    <button class="plan-context-item" id="planAssignBtn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        Assign Look
+    </button>
+    <button class="plan-context-item" id="planDatePickerBtn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5" />
+            <path d="M5 1V3M11 1V3M2 5H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Pick Date
+    </button>
+</div>
+
+<!-- Assignment Modal -->
+<div id="planAssignModal" class="plan-modal" style="display: none;">
+    <div class="plan-modal-overlay" id="planModalOverlay"></div>
+    <div class="plan-modal-content">
+        <div class="plan-modal-header">
+            <h2 class="plan-modal-title">Assign Look to Date</h2>
+            <button type="button" class="plan-modal-close" id="planModalClose">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="plan-modal-body">
+            <div class="plan-modal-date">
+                <span class="plan-modal-label">Selected Date:</span>
+                <span class="plan-modal-date-value" id="planModalDateValue"></span>
+            </div>
+            @if (looks.Any())
+            {
+                <form id="planAssignModalForm" method="post" asp-action="Assign" class="plan-assign-form">
+                    <input type="hidden" name="dateKey" id="planAssignModalDateKey" value="" />
+                    <select name="lookId" id="planAssignModalLookId" class="plan-select">
+                        <option value="">Pick a look...</option>
+                        @foreach (var l in looks)
+                        {
+                            <option value="@l.Id">@l.Name</option>
+                        }
+                    </select>
+                    <button type="submit" class="plan-assign-btn">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Assign
+                    </button>
+                </form>
+            }
+            else
+            {
+                <p class="plan-no-looks">
+                    No looks available.
+                    <a asp-controller="Looks" asp-action="Create" class="plan-create-link">Create one →</a>
+                </p>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Date Picker Modal -->
+<div id="planDatePickerModal" class="plan-modal" style="display: none;">
+    <div class="plan-modal-overlay" id="planDatePickerOverlay"></div>
+    <div class="plan-modal-content plan-modal-content--datepicker">
+        <div class="plan-modal-header">
+            <h2 class="plan-modal-title">Pick a Date</h2>
+            <button type="button" class="plan-modal-close" id="planDatePickerClose">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="plan-modal-body">
+            <input type="date" id="planDatePickerInput" class="plan-date-input" />
+        </div>
+        <div class="plan-modal-footer">
+            <button type="button" class="plan-modal-cancel-btn" id="planDatePickerCancelBtn">Cancel</button>
+            <button type="button" class="plan-assign-btn" id="planDatePickerSelectBtn">Select Date</button>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/plan.js"></script>

@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Profile";
+    var user = ViewBag.User as Vestaire.Models.AppUser;
+}
+
+<div class="profile-page">
+    <!-- Hero Section -->
+    <div class="profile-hero">
+        <div class="profile-hero-inner">
+            <div class="profile-avatar">
+                @(user?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name">@(user?.FullName ?? "User")</h1>
+                <p class="profile-email">@(user?.Email ?? "")</p>
+                <div class="profile-badges">
+                    <span class="profile-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        @(user?.City ?? "Lahore")
+                    </span>
+                    <span class="profile-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"></path>
+                        </svg>
+                        @(user?.StyleVibe ?? "Mixed")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="profile-stats">
+        <div class="profile-stat-card">
+            <span class="profile-stat-num">@ViewBag.TotalItems</span>
+            <span class="profile-stat-label">Total Items</span>
+        </div>
+        <div class="profile-stat-card">
+            <span class="profile-stat-num">@ViewBag.TotalLooks</span>
+            <span class="profile-stat-label">Looks Created</span>
+        </div>
+        <div class="profile-stat-card">
+            <span class="profile-stat-num">@ViewBag.Favorites</span>
+            <span class="profile-stat-label">Favorites</span>
+        </div>
+        <div class="profile-stat-card">
+            <span class="profile-stat-num">@ViewBag.TotalWearsThisMonth</span>
+            <span class="profile-stat-label">Wears This Month</span>
+        </div>
+    </div>
+
+    <!-- Account Settings -->
+    <div class="profile-section">
+        <div class="profile-section-header">
+            <h2 class="profile-section-title">Account Settings</h2>
+        </div>
+        <form method="post" asp-action="UpdateProfile" class="profile-section-body">
+            <div class="profile-field">
+                <label>Full Name</label>
+                <input type="text" name="fullName" class="profile-input" value="@(user?.FullName ?? "")" required />
+            </div>
+            <div class="profile-field">
+                <label>City</label>
+                <input type="text" name="city" class="profile-input" value="@(user?.City ?? "Lahore")" />
+            </div>
+            <div class="profile-field">
+                <label>Style Vibe</label>
+                <select name="styleVibe" class="profile-input" style="appearance: none; background-image: url('data:image/svg+xml,%3Csvg width=\'12\' height=\'8\' viewBox=\'0 0 12 8\' fill=\'none\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M1 1.5L6 6.5L11 1.5\' stroke=\'%23c4956a\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; cursor: pointer;">
+                    @{
+                        var styleVibe = user?.StyleVibe ?? "Mixed";
+                    }
+                    <option value="Casual" selected="@(styleVibe == "Casual")">Casual</option>
+                    <option value="Formal" selected="@(styleVibe == "Formal")">Formal</option>
+                    <option value="Streetwear" selected="@(styleVibe == "Streetwear")">Streetwear</option>
+                    <option value="Boho" selected="@(styleVibe == "Boho")">Boho</option>
+                    <option value="Minimalist" selected="@(styleVibe == "Minimalist")">Minimalist</option>
+                    <option value="Mixed" selected="@(styleVibe == "Mixed")">Mixed</option>
+                </select>
+            </div>
+            <div style="padding-top: .5rem;">
+                <button type="submit" class="profile-btn profile-btn--primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Preferences -->
+    <div class="profile-section">
+        <div class="profile-section-header">
+            <h2 class="profile-section-title">Preferences</h2>
+        </div>
+        <form method="post" asp-action="UpdatePreferences" class="profile-section-body">
+            <div class="profile-toggle-row">
+                <div class="profile-toggle-info">
+                    <span class="profile-toggle-label">Laundry Reminders</span>
+                    <span class="profile-toggle-desc">Get notified about items in laundry</span>
+                </div>
+                <div class="profile-toggle @(user?.LaundryReminders == true ? "active" : "")" onclick="togglePref(this, 'laundryReminders')">
+                    <div class="profile-toggle-knob"></div>
+                </div>
+            </div>
+            <div class="profile-toggle-row">
+                <div class="profile-toggle-info">
+                    <span class="profile-toggle-label">Inactive Item Reminders</span>
+                    <span class="profile-toggle-desc">Get reminded about items you haven't worn</span>
+                </div>
+                <div class="profile-toggle @(user?.InactiveItemReminders == true ? "active" : "")" onclick="togglePref(this, 'inactiveItemReminders')">
+                    <div class="profile-toggle-knob"></div>
+                </div>
+            </div>
+            <input type="hidden" name="laundryReminders" id="laundryReminders" value="@(user?.LaundryReminders.ToString().ToLower() ?? "true")" />
+            <input type="hidden" name="inactiveItemReminders" id="inactiveItemReminders" value="@(user?.InactiveItemReminders.ToString().ToLower() ?? "true")" />
+            <div style="padding-top: 1rem;">
+                <button type="submit" class="profile-btn profile-btn--primary">Save Preferences</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="profile-danger">
+        <h3 class="profile-danger-title">Delete Account</h3>
+        <p class="profile-danger-text">
+            Once you delete your account, there is no going back. This will permanently delete all your wardrobe items, looks, and personal data.
+        </p>
+        <form method="post" asp-action="DeleteAccount" onsubmit="return confirm('Are you absolutely sure? This action cannot be undone. All your data will be permanently deleted.');">
+            <button type="submit" class="profile-btn profile-btn--danger">Delete My Account</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePref(element, inputId) {
+        element.classList.toggle('active');
+        const input = document.getElementById(inputId);
+        input.value = element.classList.contains('active') ? 'true' : 'false';
+    }
+</script>
+
+

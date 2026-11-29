@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+    @{
+        var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+        var action = (string?)ViewContext.RouteData.Values["action"] ?? "";
+        var isPublicPage = controller == "Account" ||
+        (controller == "Home" && action == "Index");
+        var currentPath = $"{controller}/{action}";
+    }
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Vestaire</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Vestaire.styles.css" asp-append-version="true" />
+    
+</head>
+<body class="bg-vestaire" style="@(!isPublicPage ? "overflow: auto;" : "overflow: hidden;")">
+   
+    
+    <!-- ═══════════════════════════════════════════════
+         NAVBAR  —  authenticated + non-public only
+         ═══════════════════════════════════════════════ -->
+    @if (User.Identity?.IsAuthenticated == true && !isPublicPage)
+    {
+        <header class="v-navbar" id="vNavbar">
+            <div class="v-navbar__inner">
+
+                <!-- Brand -->
+                <a class="v-navbar__brand"
+                   asp-controller="Dashboard" asp-action="Index">
+                    Vestaire
+                </a>
+
+                <!-- Nav links (desktop) -->
+                <nav class="v-navbar__links" id="vNavLinks">
+                    <a class="v-nav-link @(controller == "Dashboard" ? "active" : "")"
+                       asp-controller="Dashboard" asp-action="Index">
+                        Home
+                    </a>
+                    <a class="v-nav-link @(controller == "Wardrobe" ? "active" : "")"
+                       asp-controller="Wardrobe" asp-action="Index">
+                        Wardrobe
+                    </a>
+                    <a class="v-nav-link @(controller == "Looks" ? "active" : "")"
+                       asp-controller="Looks" asp-action="Index">
+                        Looks Studio
+                    </a>
+                    <a class="v-nav-link @(controller == "Plan" ? "active" : "")"
+                       asp-controller="Plan" asp-action="Index">
+                        Plan
+                    </a>
+                    <a class="v-nav-link @(controller == "Laundry" ? "active" : "")"
+                       asp-controller="Laundry" asp-action="Index">
+                        Laundry
+                    </a>
+                    <a class="v-nav-link @(controller == "Community" ? "active" : "")"
+                       asp-controller="Community" asp-action="Index">
+                        Community
+                    </a>
+                    <a class="v-nav-link @(controller == "Profile" ? "active" : "")"
+                       asp-controller="Profile" asp-action="Index">
+                        Profile
+                    </a>
+                </nav>
+
+                <!-- Right side -->
+                <div class="v-navbar__right">
+                    <span class="v-navbar__user">@User.Identity!.Name</span>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button class="v-logout-btn" type="submit">Log out</button>
+                    </form>
+
+                    <!-- Hamburger (mobile) -->
+                    <button class="v-hamburger" id="vHamburger"
+                            aria-label="Toggle menu" aria-expanded="false">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Mobile drawer -->
+            <div class="v-mobile-menu" id="vMobileMenu">
+                <a class="v-mobile-link @(controller == "Dashboard" ? "active" : "")"
+                   asp-controller="Dashboard" asp-action="Index">Home</a>
+                <a class="v-mobile-link @(controller == "Wardrobe" ? "active" : "")"
+                   asp-controller="Wardrobe" asp-action="Index">Wardrobe</a>
+                <a class="v-mobile-link @(controller == "Looks" ? "active" : "")"
+                   asp-controller="Looks" asp-action="Index">Looks Studio</a>
+                <a class="v-mobile-link @(controller == "Plan" ? "active" : "")"
+                   asp-controller="Plan" asp-action="Index">Plan</a>
+                <a class="v-mobile-link @(controller == "Laundry" ? "active" : "")"
+                   asp-controller="Laundry" asp-action="Index">Laundry</a>
+                <a class="v-mobile-link @(controller == "Community" ? "active" : "")"
+                   asp-controller="Community" asp-action="Index">Community</a>
+                <a class="v-mobile-link @(controller == "Profile" ? "active" : "")"
+                   asp-controller="Profile" asp-action="Index">Profile</a>
+                <div class="v-mobile-divider"></div>
+                <span class="v-mobile-user">@User.Identity!.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="v-mobile-logout" type="submit">Log out</button>
+                </form>
+            </div>
+        </header>
+    }
+
+    <!-- ═══════════════════════════════════════════════
+         MAIN CONTENT
+         ═══════════════════════════════════════════════ -->
+    <div class="@(isPublicPage ? "public-full" : "v-page-wrap")">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         FOOTER  —  authenticated non-public only
+         ═══════════════════════════════════════════════ -->
+    @if (User.Identity?.IsAuthenticated == true && !isPublicPage)
+    {
+        <footer class="v-footer">
+            <div class="v-footer__inner">
+                <span class="v-footer__brand">Vestaire</span>
+                <span class="v-footer__copy">&copy; @DateTime.Now.Year &mdash; All rights reserved.</span>
+                <span class="v-footer__tagline">Style with intention.</span>
+            </div>
+        </footer>
+    }
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        (function () {
+            /* ── Hamburger toggle ── */
+            const burger = document.getElementById('vHamburger');
+            const menu   = document.getElementById('vMobileMenu');
+            if (burger && menu) {
+                burger.addEventListener('click', () => {
+                    const open = menu.classList.toggle('open');
+                    burger.classList.toggle('open', open);
+                    burger.setAttribute('aria-expanded', open);
+                });
+                /* close on outside click */
+                document.addEventListener('click', e => {
+                    if (!burger.contains(e.target) && !menu.contains(e.target)) {
+                        menu.classList.remove('open');
+                        burger.classList.remove('open');
+                        burger.setAttribute('aria-expanded', false);
+                    }
+                });
+            }
+
+            /* ── Scroll shadow ── */
+            const navbar = document.getElementById('vNavbar');
+            if (navbar) {
+                window.addEventListener('scroll', () => {
+                    navbar.classList.toggle('scrolled', window.scrollY > 10);
+                }, { passive: true });
+            }
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

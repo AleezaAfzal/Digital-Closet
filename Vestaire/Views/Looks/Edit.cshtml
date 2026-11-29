@@ -1,0 +1,874 @@
+@model Vestaire.Models.Look
+@{
+    ViewData["Title"] = "Edit Look";
+    var items = ViewBag.WardrobeItems as List<Vestaire.Models.WardrobeItem> ?? new List<Vestaire.Models.WardrobeItem>();
+}
+
+<style>
+.looks-create-page-new {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    overflow: hidden;
+}
+
+.looks-create-header-new {
+    background: rgba(245, 237, 230, 0.95);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--faint);
+    padding: 1rem 2rem;
+    flex-shrink: 0;
+}
+
+.looks-create-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.looks-header-title {
+    font-family: 'Georgia', serif;
+    font-size: 1.4rem;
+    color: var(--ink);
+    margin: 0;
+}
+
+.looks-header-actions {
+    display: flex;
+    gap: .75rem;
+}
+
+.looks-create-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 180px 1fr 320px;
+    overflow: hidden;
+}
+
+/* Left Sidebar - Category Filters */
+.looks-filter-sidebar {
+    background: rgba(237, 224, 212, 0.4);
+    border-right: 1px solid var(--faint);
+    overflow-y: auto;
+    padding: 1.5rem 0;
+}
+
+.looks-filter-sidebar__label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .6rem;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    display: block;
+    margin-bottom: 1rem;
+    padding: 0 1rem;
+}
+
+.looks-cat-tabs-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+
+.looks-cat-tab-v {
+    background: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    padding: .65rem 1rem;
+    text-align: left;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .72rem;
+    letter-spacing: .1em;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.looks-cat-tab-v:hover {
+    background: rgba(122,82,48,.05);
+    color: var(--bark);
+}
+
+.looks-cat-tab-v.active {
+    border-left-color: var(--caramel);
+    background: rgba(196,149,106,.08);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* Center Canvas Area */
+.looks-canvas-section {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(255,255,255,.85) 0%, rgba(245,237,230,.95) 100%);
+}
+
+.looks-items-bar {
+    background: rgba(255,255,255,.7);
+    border-bottom: 1px solid var(--faint);
+    padding: 1rem 1.5rem;
+    flex-shrink: 0;
+}
+
+.looks-items-bar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.looks-items-bar__title {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .68rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin: 0;
+}
+
+.looks-search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+}
+
+.looks-search-icon {
+    position: absolute;
+    left: .75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--mid);
+    pointer-events: none;
+}
+
+.looks-search-input {
+    width: 100%;
+    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(122,82,48,.18);
+    border-radius: 8px;
+    padding: .6rem .75rem .6rem 2.3rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .8rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.looks-search-input:focus {
+    border-color: var(--caramel);
+    box-shadow: 0 0 0 3px rgba(196,149,106,.1);
+}
+
+.looks-items-carousel {
+    position: relative;
+}
+
+.looks-items-scroll {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: .5rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--caramel) var(--sand);
+}
+
+.looks-items-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.looks-items-scroll::-webkit-scrollbar-track {
+    background: var(--sand);
+    border-radius: 3px;
+}
+
+.looks-items-scroll::-webkit-scrollbar-thumb {
+    background: var(--caramel);
+    border-radius: 3px;
+}
+
+.looks-item-tile-h {
+    flex: 0 0 100px;
+    height: 120px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255,255,255,.75);
+    border: 2px solid transparent;
+    cursor: grab;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.looks-item-tile-h:hover {
+    border-color: rgba(196,149,106,.35);
+    transform: scale(1.05);
+    box-shadow: 0 4px 16px rgba(30,20,13,.1);
+}
+
+.looks-item-tile-h.dragging {
+    opacity: .4;
+}
+
+.looks-item-tile-h img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.looks-item-tile-h__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(30,20,13,.2);
+}
+
+.looks-canvas-main {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow: hidden;
+}
+
+.looks-canvas-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,.7);
+    border: 1px solid rgba(122,82,48,.12);
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    flex-shrink: 0;
+}
+
+.looks-canvas-tools {
+    display: flex;
+    gap: .5rem;
+}
+
+.looks-tool-btn {
+    background: transparent;
+    border: 1px solid rgba(122,82,48,.2);
+    border-radius: 6px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+    color: var(--bark);
+}
+
+.looks-tool-btn:hover {
+    background: rgba(196,149,106,.1);
+    border-color: var(--caramel);
+}
+
+.looks-canvas-wrapper {
+    flex: 1;
+    background: white;
+    border: 2px dashed rgba(122,82,48,.18);
+    border-radius: 16px;
+    position: relative;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#looksCanvas {
+    border-radius: 8px;
+    cursor: default;
+}
+
+.looks-canvas-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    pointer-events: none;
+}
+
+.looks-canvas-empty svg {
+    stroke: var(--caramel);
+    opacity: .3;
+}
+
+.looks-canvas-empty__text {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .85rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(30,20,13,.3);
+}
+
+/* Right Panel - Properties */
+.looks-properties-new {
+    background: rgba(237, 224, 212, 0.4);
+    border-left: 1px solid var(--faint);
+    overflow-y: auto;
+    padding: 1.5rem 1rem;
+}
+
+.looks-prop-section {
+    margin-bottom: 2rem;
+}
+
+.looks-prop-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .6rem;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    display: block;
+    margin-bottom: .75rem;
+}
+
+.looks-prop-field {
+    margin-bottom: 1.2rem;
+}
+
+.looks-prop-field label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--mid);
+    display: block;
+    margin-bottom: .4rem;
+}
+
+.looks-prop-input {
+    width: 100%;
+    background: rgba(255,255,255,.75);
+    border: 1px solid rgba(122,82,48,.2);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .88rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.looks-prop-input:focus {
+    border-color: var(--caramel);
+    box-shadow: 0 0 0 3px rgba(196,149,106,.1);
+}
+
+.looks-prop-toggle {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.looks-toggle-switch {
+    width: 44px;
+    height: 24px;
+    background: rgba(122,82,48,.15);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.looks-toggle-switch.active {
+    background: var(--caramel);
+}
+
+.looks-toggle-knob {
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: left .2s;
+}
+
+.looks-toggle-switch.active .looks-toggle-knob {
+    left: 23px;
+}
+
+.looks-prop-text {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .72rem;
+    color: var(--mid);
+}
+
+.looks-layer-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.looks-layer-item {
+    background: rgba(255,255,255,.6);
+    border: 1px solid rgba(122,82,48,.15);
+    border-radius: 8px;
+    padding: .7rem .85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background .2s, border-color .2s;
+}
+
+.looks-layer-item:hover {
+    background: rgba(255,255,255,.9);
+    border-color: var(--caramel);
+}
+
+.looks-layer-item.active {
+    background: rgba(196,149,106,.12);
+    border-color: var(--caramel);
+}
+
+.looks-layer-name {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: .72rem;
+    letter-spacing: .1em;
+    color: var(--ink);
+}
+
+.looks-layer-actions {
+    display: flex;
+    gap: .3rem;
+}
+
+.looks-layer-btn {
+    background: transparent;
+    border: none;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--mid);
+    transition: background .2s, color .2s;
+}
+
+.looks-layer-btn:hover {
+    background: rgba(122,82,48,.1);
+    color: var(--bark);
+}
+
+.looks-layer-btn--delete:hover {
+    background: rgba(139,46,46,.1);
+    color: #8b2e2e;
+}
+</style>
+
+<div class="looks-create-page-new">
+    <!-- Header -->
+    <div class="looks-create-header-new">
+        <div class="looks-create-header__inner">
+            <h1 class="looks-header-title">Edit Look: @Model.Name</h1>
+            <div class="looks-header-actions">
+                <a asp-action="Index" class="btn-ghost" style="padding: .75rem 1.5rem; text-decoration: none;">Cancel</a>
+                <button type="button" onclick="saveLook()" class="btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="looks-create-main">
+        <!-- Left: Category Filters -->
+        <div class="looks-filter-sidebar">
+            <span class="looks-filter-sidebar__label">Categories</span>
+            <div class="looks-cat-tabs-vertical">
+                <button class="looks-cat-tab-v active" data-category="all">All Items</button>
+                <button class="looks-cat-tab-v" data-category="Tops">Tops</button>
+                <button class="looks-cat-tab-v" data-category="Bottoms">Bottoms</button>
+                <button class="looks-cat-tab-v" data-category="Dresses">Dresses</button>
+                <button class="looks-cat-tab-v" data-category="Outerwear">Outerwear</button>
+                <button class="looks-cat-tab-v" data-category="Shoes">Shoes</button>
+                <button class="looks-cat-tab-v" data-category="Accessories">Accessories</button>
+            </div>
+        </div>
+
+        <!-- Center: Canvas + Items -->
+        <div class="looks-canvas-section">
+            <!-- Items Bar -->
+            <div class="looks-items-bar">
+                <div class="looks-items-bar__header">
+                    <h3 class="looks-items-bar__title">Wardrobe Items</h3>
+                    <div class="looks-search-wrap">
+                        <svg class="looks-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="M21 21l-4.35-4.35"></path>
+                        </svg>
+                        <input type="text" id="itemSearch" class="looks-search-input" placeholder="Search items..." />
+                    </div>
+                </div>
+                <div class="looks-items-carousel">
+                    <div class="looks-items-scroll" id="itemsScroll">
+                        @foreach (var item in items.Where(i => i.Status != "inLaundry"))
+                        {
+                            <div class="looks-item-tile-h" data-item-id="@item.Id" data-category="@item.Category" data-name="@item.Name.ToLower()" draggable="true">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/uploads/wardrobe/@item.Image" alt="@item.Name" data-image-url="@item.Image" />
+                                }
+                                else
+                                {
+                                    <div class="looks-item-tile-h__placeholder">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <path d="M21 15l-5-5L5 21"></path>
+                                        </svg>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas Main -->
+            <div class="looks-canvas-main">
+                <div class="looks-canvas-toolbar">
+                    <div class="looks-canvas-tools">
+                        <button type="button" class="looks-tool-btn" title="Clear Canvas" onclick="clearCanvas()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                            </svg>
+                        </button>
+                        <button type="button" class="looks-tool-btn" title="Undo" onclick="undo()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <span style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mid);">
+                        Drag items to canvas
+                    </span>
+                </div>
+
+                <div class="looks-canvas-wrapper" id="canvasDropZone">
+                    <canvas id="looksCanvas" width="700" height="900"></canvas>
+                    <div class="looks-canvas-empty">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                            <path d="M12 5v14M5 12h14"></path>
+                        </svg>
+                        <span class="looks-canvas-empty__text">Drop items here</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Properties Panel -->
+        <div class="looks-properties-new">
+            <div class="looks-prop-section">
+                <span class="looks-prop-label">Look Details</span>
+                
+                <div class="looks-prop-field">
+                    <label>Look Name</label>
+                    <input type="text" id="lookName" class="looks-prop-input" placeholder="e.g. Casual Friday" value="@Model.Name" />
+                </div>
+
+                <div class="looks-prop-field">
+                    <label>Make Public</label>
+                    <div class="looks-prop-toggle">
+                        <div class="looks-toggle-switch @(Model.IsPublic ? "active" : "")" id="publicToggle" onclick="togglePublic()">
+                            <div class="looks-toggle-knob"></div>
+                        </div>
+                        <span class="looks-prop-text">Share in Community</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="looks-prop-section">
+                <span class="looks-prop-label">Canvas Layers</span>
+                <div class="looks-layer-list" id="layersList">
+                    <p style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: .72rem; color: var(--mid); margin: 0;">
+                        No items added yet
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Form -->
+<form id="lookForm" method="post" asp-action="Edit" asp-route-id="@Model.Id" style="display: none;">
+    <input type="hidden" name="name" id="formName" />
+    <input type="hidden" name="canvasImageData" id="formCanvasData" />
+    <input type="hidden" name="isPublic" id="formIsPublic" value="@Model.IsPublic.ToString().ToLower()" />
+</form>
+
+<script>
+    const canvas = document.getElementById('looksCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasDropZone = document.getElementById('canvasDropZone');
+    const emptyState = document.querySelector('.looks-canvas-empty');
+    let canvasItems = [];
+    let selectedItem = null;
+    let isDraggingOnCanvas = false;
+    let dragOffset = { x: 0, y: 0 };
+    let isPublic = @Model.IsPublic.ToString().ToLower();
+
+    // Load existing canvas data
+    @if (!string.IsNullOrEmpty(Model.CanvasImageData))
+    {
+        <text>
+        const existingImage = new Image();
+        existingImage.onload = function() {
+            ctx.drawImage(existingImage, 0, 0, canvas.width, canvas.height);
+            emptyState.style.display = 'none';
+        };
+        existingImage.src = '@Model.CanvasImageData';
+        </text>
+    }
+
+    // Search functionality
+    document.getElementById('itemSearch').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('.looks-item-tile-h').forEach(tile => {
+            const itemName = tile.dataset.name || '';
+            if (itemName.includes(searchTerm)) {
+                tile.style.display = 'flex';
+            } else {
+                tile.style.display = 'none';
+            }
+        });
+    });
+
+    // Category filtering
+    document.querySelectorAll('.looks-cat-tab-v').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.looks-cat-tab-v').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            const category = this.dataset.category;
+            const searchTerm = document.getElementById('itemSearch').value.toLowerCase();
+            
+            document.querySelectorAll('.looks-item-tile-h').forEach(tile => {
+                const itemName = tile.dataset.name || '';
+                const matchesSearch = !searchTerm || itemName.includes(searchTerm);
+                const matchesCategory = category === 'all' || tile.dataset.category === category;
+                
+                if (matchesSearch && matchesCategory) {
+                    tile.style.display = 'flex';
+                } else {
+                    tile.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Drag from items bar to canvas
+    document.querySelectorAll('.looks-item-tile-h').forEach(tile => {
+        tile.addEventListener('dragstart', function(e) {
+            const imageUrl = this.querySelector('img')?.dataset.imageUrl;
+            if (imageUrl) {
+                e.dataTransfer.setData('imageUrl', imageUrl);
+                e.dataTransfer.setData('itemId', this.dataset.itemId);
+                this.classList.add('dragging');
+            }
+        });
+
+        tile.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+        });
+    });
+
+    canvasDropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+    });
+
+    canvasDropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        const imageUrl = e.dataTransfer.getData('imageUrl');
+        const itemId = e.dataTransfer.getData('itemId');
+        
+        if (imageUrl) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+            
+            addImageToCanvas(imageUrl, itemId, x, y);
+        }
+    });
+
+    function addImageToCanvas(url, itemId, x, y) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function() {
+            const maxWidth = 250;
+            const scale = maxWidth / img.width;
+            const width = img.width * scale;
+            const height = img.height * scale;
+
+            canvasItems.push({
+                id: Date.now(),
+                itemId: itemId,
+                img: img,
+                x: x - width / 2,
+                y: y - height / 2,
+                width: width,
+                height: height
+            });
+
+            emptyState.style.display = 'none';
+            renderCanvas();
+            updateLayersList();
+        };
+        img.src = url;
+    }
+
+    function renderCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        canvasItems.forEach(item => {
+            ctx.save();
+            if (selectedItem === item) {
+                ctx.strokeStyle = '#c4956a';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(item.x - 2, item.y - 2, item.width + 4, item.height + 4);
+            }
+            ctx.drawImage(item.img, item.x, item.y, item.width, item.height);
+            ctx.restore();
+        });
+    }
+
+    function updateLayersList() {
+        const list = document.getElementById('layersList');
+        if (canvasItems.length === 0) {
+            list.innerHTML = '<p style="font-family: \'Helvetica Neue\', Arial, sans-serif; font-size: .72rem; color: var(--mid); margin: 0;">No items added yet</p>';
+            return;
+        }
+
+        list.innerHTML = canvasItems.map((item, index) => `
+            <div class="looks-layer-item ${selectedItem === item ? 'active' : ''}" data-index="${index}">
+                <span class="looks-layer-name">Layer ${index + 1}</span>
+                <div class="looks-layer-actions">
+                    <button type="button" class="looks-layer-btn looks-layer-btn--delete" onclick="deleteLayer(${index})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function deleteLayer(index) {
+        canvasItems.splice(index, 1);
+        selectedItem = null;
+        if (canvasItems.length === 0) {
+            emptyState.style.display = 'flex';
+        }
+        renderCanvas();
+        updateLayersList();
+    }
+
+    function clearCanvas() {
+        if (canvasItems.length === 0) return;
+        if (confirm('Clear all items from canvas?')) {
+            canvasItems = [];
+            selectedItem = null;
+            emptyState.style.display = 'flex';
+            renderCanvas();
+            updateLayersList();
+        }
+    }
+
+    function undo() {
+        if (canvasItems.length > 0) {
+            canvasItems.pop();
+            selectedItem = null;
+            if (canvasItems.length === 0) {
+                emptyState.style.display = 'flex';
+            }
+            renderCanvas();
+            updateLayersList();
+        }
+    }
+
+    function togglePublic() {
+        const toggle = document.getElementById('publicToggle');
+        isPublic = !isPublic;
+        if (isPublic) {
+            toggle.classList.add('active');
+        } else {
+            toggle.classList.remove('active');
+        }
+    }
+
+    // Canvas interaction
+    canvas.addEventListener('mousedown', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        for (let i = canvasItems.length - 1; i >= 0; i--) {
+            const item = canvasItems[i];
+            if (x >= item.x && x <= item.x + item.width && y >= item.y && y <= item.y + item.height) {
+                selectedItem = item;
+                isDraggingOnCanvas = true;
+                dragOffset = { x: x - item.x, y: y - item.y };
+                renderCanvas();
+                updateLayersList();
+                break;
+            }
+        }
+    });
+
+    canvas.addEventListener('mousemove', function(e) {
+        if (isDraggingOnCanvas && selectedItem) {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            selectedItem.x = x - dragOffset.x;
+            selectedItem.y = y - dragOffset.y;
+            renderCanvas();
+        }
+    });
+
+    canvas.addEventListener('mouseup', function() {
+        isDraggingOnCanvas = false;
+    });
+
+    function saveLook() {
+        const name = document.getElementById('lookName').value.trim();
+        if (name === '') {
+            alert('Please enter a name for your look');
+            return;
+        }
+
+        // Get canvas as base64 image
+        const canvasData = canvas.toDataURL('image/png');
+
+        // Populate form
+        document.getElementById('formName').value = name;
+        document.getElementById('formCanvasData').value = canvasData;
+        document.getElementById('formIsPublic').value = isPublic;
+
+        // Submit form
+        document.getElementById('lookForm').submit();
+    }
+
+    // Initial render
+    renderCanvas();
+</script>
+

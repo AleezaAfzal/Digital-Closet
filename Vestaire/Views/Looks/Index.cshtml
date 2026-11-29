@@ -1,0 +1,486 @@
+@model List<Vestaire.Models.Look>
+@{
+    ViewData["Title"] = "Looks Studio";
+}
+
+<style>
+    .looks-page {
+        padding: 0;
+    }
+
+    .looks-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .looks-eyebrow {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .65rem;
+        letter-spacing: .32em;
+        text-transform: uppercase;
+        color: var(--caramel);
+        display: block;
+        margin-bottom: .3rem;
+    }
+
+    .looks-title {
+        font-family: 'Georgia', serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 400;
+        color: var(--ink);
+        margin: 0;
+        line-height: 1;
+    }
+
+    .looks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .look-card {
+        background: rgba(255,255,255,.7);
+        border: 1px solid rgba(122,82,48,.12);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: box-shadow .3s, transform .3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .look-card:hover {
+        box-shadow: 0 12px 36px rgba(30,20,13,.12);
+        transform: translateY(-4px);
+    }
+
+    .look-card__image-wrap {
+        position: relative;
+        aspect-ratio: 4/5;
+        background: var(--sand);
+        overflow: hidden;
+    }
+
+    .look-card__image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .look-card__badges {
+        position: absolute;
+        top: .75rem;
+        left: .75rem;
+        display: flex;
+        gap: .5rem;
+    }
+
+    .look-badge {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .58rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        background: rgba(255,255,255,.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: .3rem .75rem;
+        font-weight: 600;
+    }
+
+    .look-badge--public {
+        color: var(--caramel);
+    }
+
+    .look-badge--worn {
+        color: #4a6070;
+    }
+
+    .look-card__body {
+        padding: 1.2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .look-card__name {
+        font-family: 'Georgia', serif;
+        font-size: 1.1rem;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .look-card__meta {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .68rem;
+        letter-spacing: .08em;
+        color: var(--mid);
+    }
+
+    .look-card__actions {
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-top: auto;
+        padding-top: .75rem;
+        border-top: 1px solid var(--faint);
+    }
+
+    .look-action-btn {
+        flex: 1;
+        min-width: 100px;
+        background: transparent;
+        border: 1px solid rgba(122,82,48,.25);
+        border-radius: 8px;
+        padding: .6rem 1rem;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .62rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--bark);
+        cursor: pointer;
+        transition: all .2s;
+    }
+
+    .look-action-btn:hover {
+        background: rgba(122,82,48,.08);
+        border-color: var(--caramel);
+    }
+
+    .look-action-btn--primary {
+        background: var(--bark);
+        border-color: var(--bark);
+        color: var(--cream);
+    }
+
+    .look-action-btn--primary:hover {
+        background: var(--caramel);
+        border-color: var(--caramel);
+    }
+
+    .look-action-btn--danger {
+        border-color: rgba(139,46,46,.25);
+        color: #8b2e2e;
+    }
+
+    .look-action-btn--danger:hover {
+        background: rgba(139,46,46,.08);
+    }
+
+    .looks-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        padding: 5rem 2rem;
+        text-align: center;
+        background: rgba(255,255,255,.5);
+        border: 1px dashed rgba(122,82,48,.18);
+        border-radius: 16px;
+    }
+
+    .looks-empty__text {
+        font-family: 'Georgia', serif;
+        font-size: 1.4rem;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .looks-empty__sub {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .88rem;
+        color: var(--mid);
+        max-width: 400px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* Date Picker Modal */
+    .date-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(30,20,13,.6);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .date-modal.active {
+        display: flex;
+    }
+
+    .date-modal__content {
+        background: var(--cream);
+        border-radius: 16px;
+        padding: 2rem;
+        max-width: 400px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(30,20,13,.3);
+    }
+
+    .date-modal__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+
+    .date-modal__title {
+        font-family: 'Georgia', serif;
+        font-size: 1.4rem;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .date-modal__close {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--mid);
+        padding: .5rem;
+        display: flex;
+        transition: color .2s;
+    }
+
+    .date-modal__close:hover {
+        color: var(--ink);
+    }
+
+    .date-modal__field {
+        margin-bottom: 1.5rem;
+    }
+
+    .date-modal__label {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .68rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--mid);
+        display: block;
+        margin-bottom: .5rem;
+    }
+
+    .date-modal__input {
+        width: 100%;
+        background: rgba(255,255,255,.75);
+        border: 1px solid rgba(122,82,48,.2);
+        border-radius: 8px;
+        padding: .75rem 1rem;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .88rem;
+        color: var(--ink);
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .date-modal__input:focus {
+        border-color: var(--caramel);
+        box-shadow: 0 0 0 3px rgba(196,149,106,.1);
+    }
+
+    .date-modal__actions {
+        display: flex;
+        gap: .75rem;
+    }
+
+    .date-modal__btn {
+        flex: 1;
+        padding: .75rem 1.5rem;
+        border-radius: 8px;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: .68rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all .2s;
+        border: 1px solid rgba(122,82,48,.25);
+    }
+
+    .date-modal__btn--cancel {
+        background: transparent;
+        color: var(--mid);
+    }
+
+    .date-modal__btn--cancel:hover {
+        background: rgba(122,82,48,.05);
+    }
+
+    .date-modal__btn--confirm {
+        background: var(--bark);
+        border-color: var(--bark);
+        color: var(--cream);
+    }
+
+    .date-modal__btn--confirm:hover {
+        background: var(--caramel);
+        border-color: var(--caramel);
+    }
+</style>
+
+<div class="looks-page">
+    <div class="looks-header">
+        <div>
+            <span class="looks-eyebrow">Your Collection</span>
+            <h1 class="looks-title">Looks Studio</h1>
+        </div>
+        <a asp-action="CreateNew" class="btn-primary" style="text-decoration: none; padding: .95rem 2.4rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: .5rem;">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Create Look
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="looks-empty">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--caramel)" stroke-width="1.5" style="opacity: .3;">
+                <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <div>
+                <p class="looks-empty__text">No looks yet</p>
+                <p class="looks-empty__sub">Start creating stunning outfit combinations with our canvas-based look creator</p>
+            </div>
+            <a asp-action="CreateNew" class="btn-primary" style="text-decoration: none;">Create Your First Look</a>
+        </div>
+    }
+    else
+    {
+        <div class="looks-grid">
+            @foreach (var look in Model)
+            {
+                <div class="look-card">
+                    <div class="look-card__image-wrap">
+                        @if (!string.IsNullOrEmpty(look.CanvasImageData))
+                        {
+                            <img src="@look.CanvasImageData" alt="@look.Name" class="look-card__image" />
+                        }
+                        else
+                        {
+                            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(30,20,13,.2);">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <path d="M21 15l-5-5L5 21"></path>
+                                </svg>
+                            </div>
+                        }
+                        <div class="look-card__badges">
+                            @if (look.IsPublic)
+                            {
+                                <span class="look-badge look-badge--public">Public</span>
+                            }
+                            @if (look.IsCurrentlyWorn)
+                            {
+                                <span class="look-badge look-badge--worn">Worn</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="look-card__body">
+                        <h3 class="look-card__name">@look.Name</h3>
+                        <p class="look-card__meta">
+                            @look.ItemIds.Count item(s) · Worn @look.WearCount time(s)
+                            @if (look.LastWornAt.HasValue)
+                            {
+                                <span>· Last worn @look.LastWornAt.Value.ToString("MMM d")</span>
+                            }
+                        </p>
+
+                        <div class="look-card__actions">
+                            @if (look.IsCurrentlyWorn)
+                            {
+                                <form method="post" asp-action="Unwear" asp-route-id="@look.Id" style="flex: 1; margin: 0;">
+                                    <button type="submit" class="look-action-btn" style="width: 100%;">Unwear</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="WearToday" asp-route-id="@look.Id" style="flex: 1; margin: 0;">
+                                    <button type="submit" class="look-action-btn look-action-btn--primary" style="width: 100%;">Wear Today</button>
+                                </form>
+                            }
+                            <button type="button" class="look-action-btn" onclick="openDatePicker('@look.Id', '@look.Name')">Plan</button>
+                            <a asp-action="Edit" asp-route-id="@look.Id" class="look-action-btn" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">Edit</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@look.Id" onsubmit="return confirm('Delete this look?');" style="margin: 0;">
+                                <button type="submit" class="look-action-btn look-action-btn--danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Date Picker Modal -->
+<div class="date-modal" id="dateModal">
+    <div class="date-modal__content">
+        <div class="date-modal__header">
+            <h3 class="date-modal__title">Plan Look</h3>
+            <button type="button" class="date-modal__close" onclick="closeDatePicker()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="date-modal__field">
+            <label class="date-modal__label">Select Date</label>
+            <input type="date" id="planDate" class="date-modal__input" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="date-modal__actions">
+            <button type="button" class="date-modal__btn date-modal__btn--cancel" onclick="closeDatePicker()">Cancel</button>
+            <button type="button" class="date-modal__btn date-modal__btn--confirm" onclick="confirmPlanDate()">Plan Look</button>
+        </div>
+    </div>
+</div>
+
+<form id="planForm" method="post" asp-action="PlanForDate" style="display: none;">
+    <input type="hidden" name="id" id="planLookId" />
+    <input type="hidden" name="dateKey" id="planDateKey" />
+</form>
+
+<script>
+    let currentPlanLookId = '';
+    let currentPlanLookName = '';
+
+    function openDatePicker(lookId, lookName) {
+        currentPlanLookId = lookId;
+        currentPlanLookName = lookName;
+        document.getElementById('dateModal').classList.add('active');
+        document.getElementById('planDate').value = '';
+    }
+
+    function closeDatePicker() {
+        document.getElementById('dateModal').classList.remove('active');
+    }
+
+    function confirmPlanDate() {
+        const dateInput = document.getElementById('planDate').value;
+        if (!dateInput) {
+            alert('Please select a date');
+            return;
+        }
+        document.getElementById('planLookId').value = currentPlanLookId;
+        document.getElementById('planDateKey').value = dateInput;
+        document.getElementById('planForm').submit();
+    }
+
+    // Close modal on background click
+    document.getElementById('dateModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDatePicker();
+        }
+    });
+</script>
+
+

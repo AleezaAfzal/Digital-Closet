@@ -1,0 +1,313 @@
+﻿@model Vestaire.Models.WardrobeItem
+@{
+    ViewData["Title"] = "Add New Item";
+    var categoriesJson = System.Text.Json.JsonSerializer.Serialize(Vestaire.Models.WardrobeCategories.All);
+    var subTypesJson = System.Text.Json.JsonSerializer.Serialize(Vestaire.Models.WardrobeCategories.SubTypes);
+}
+
+<div class="create-page">
+    <div class="create-page__inner">
+
+        <!-- LEFT: Form -->
+        <div class="create-form-col">
+
+            <!-- Header -->
+            <div class="create-header">
+                <a asp-action="Index" asp-controller="Wardrobe" class="create-back">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+                <div>
+                    <span class="create-eyebrow">New Entry</span>
+                    <h1 class="create-title">Add Item</h1>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form asp-action="Create" method="post" enctype="multipart/form-data" class="create-form" id="createForm">
+
+                <div asp-validation-summary="ModelOnly" class="create-error"></div>
+
+                <!-- 01 NAME -->
+                <div class="cf-section">
+                    <div class="cf-section__head">
+                        <span class="cf-section__num">01</span>
+                        <span class="cf-section__title">Identity</span>
+                    </div>
+                    <div class="cf-fields">
+                        <div class="cf-field cf-field--full">
+                            <label asp-for="Name" class="cf-label">Item Name <span class="cf-req">*</span></label>
+                            <input asp-for="Name" class="cf-input" placeholder="e.g. Silk Slip Dress" required />
+                            <span asp-validation-for="Name" class="cf-error"></span>
+                        </div>
+                        <div class="cf-field cf-field--full">
+                            <label asp-for="Notes" class="cf-label">Notes</label>
+                            <textarea asp-for="Notes" class="cf-input cf-textarea" rows="3" placeholder="Any notes about this piece…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 02 CATEGORY -->
+                <div class="cf-section">
+                    <div class="cf-section__head">
+                        <span class="cf-section__num">02</span>
+                        <span class="cf-section__title">Category</span>
+                    </div>
+                    <div class="cf-fields">
+                        <div class="cf-field cf-field--full">
+                            <label asp-for="Category" class="cf-label">Category <span class="cf-req">*</span></label>
+                            <div class="cf-select-wrap">
+                                <select asp-for="Category" class="cf-select" id="categorySelect" required>
+                                    <option value="">Select category</option>
+                                    @foreach (var category in Vestaire.Models.WardrobeCategories.All)
+                                    {
+                                        <option value="@category">@category</option>
+                                    }
+                                </select>
+                                <svg class="cf-select-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="cf-field cf-field--full">
+                            <label asp-for="Subcategory" class="cf-label">Sub-Type</label>
+                            <div class="cf-select-wrap">
+                                <select asp-for="Subcategory" class="cf-select" id="subTypeSelect">
+                                    <option value="">Select sub-type</option>
+                                </select>
+                                <svg class="cf-select-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none">
+                                    <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 03 DETAILS -->
+                <div class="cf-section">
+                    <div class="cf-section__head">
+                        <span class="cf-section__num">03</span>
+                        <span class="cf-section__title">Details</span>
+                    </div>
+                    <div class="cf-fields">
+                        <div class="cf-field">
+                            <label asp-for="Brand" class="cf-label">Brand</label>
+                            <input asp-for="Brand" class="cf-input" placeholder="e.g. Zara" />
+                        </div>
+                        <div class="cf-field">
+                            <label asp-for="Color" class="cf-label">Color</label>
+                            <input type="text" name="colorText" class="cf-input" placeholder="e.g. Ivory"
+                                   value="@(Model?.Color?.FirstOrDefault() ?? string.Empty)" />
+                        </div>
+                        <div class="cf-field cf-field--full">
+                            <label asp-for="Price" class="cf-label">Price</label>
+                            <div class="cf-price-wrap">
+                                <span class="cf-price-prefix">Rs.</span>
+                                <input asp-for="Price" type="number" min="0" step="1"
+                                       class="cf-input cf-input--price" placeholder="0" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="cf-actions">
+                    <button type="submit" class="btn-primary">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                            <path d="M13.5 5L6.5 12L2.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Add Item
+                    </button>
+                    <a asp-action="Index" asp-controller="Wardrobe" class="btn-ghost">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- RIGHT: Canvas Upload -->
+        <div class="create-canvas-col">
+            <div class="canvas-header">
+                <span class="canvas-eyebrow">Photo</span>
+                <span class="canvas-title">Image Upload</span>
+            </div>
+
+            <!-- Drop Canvas -->
+            <div class="photo-canvas" id="photoCanvas">
+                <!-- Preview state -->
+                <div class="canvas-preview" id="canvasPreview" style="display:none">
+                    <img id="canvasPreviewImg" src="" alt="Preview" class="canvas-preview__img" />
+                    <div class="canvas-preview__overlay">
+                        <button type="button" class="canvas-remove-btn" id="canvasRemoveBtn">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                                <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            </svg>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload prompt -->
+                <div class="canvas-prompt" id="canvasPrompt">
+                    <div class="canvas-prompt__icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 15V3M12 3L8 7M12 3L16 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 17v2a2 2 0 002 2h16a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <p class="canvas-prompt__title">Drop image here</p>
+                    <p class="canvas-prompt__sub">or <span class="canvas-prompt__browse" id="canvasBrowse">browse files</span></p>
+                    <p class="canvas-prompt__hint">JPG · PNG · WEBP · Max 5MB</p>
+                </div>
+
+                <!-- Drag indicator -->
+                <div class="canvas-drag-indicator" id="canvasDragIndicator">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span>Drop to upload</span>
+                </div>
+
+                <input type="file" name="imageFile" id="imageFileInput"
+                       accept=".jpg,.jpeg,.png,.webp" class="canvas-file-input" form="createForm" />
+            </div>
+
+            <!-- File info bar -->
+            <div class="canvas-info-bar" id="canvasInfoBar" style="display:none">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M2 10L6 7L9 10M12 8L10 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                </svg>
+                <span id="canvasFileName" class="canvas-info-bar__name"></span>
+                <span id="canvasFileSize" class="canvas-info-bar__size"></span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var categories = @Html.Raw(categoriesJson);
+            var subTypes   = @Html.Raw(subTypesJson);
+            var catSelect  = document.getElementById('categorySelect');
+            var subSelect  = document.getElementById('subTypeSelect');
+
+            /* ── Subcategory filter ── */
+            function updateSubTypes() {
+                subSelect.innerHTML = '<option value="">Select sub-type</option>';
+                var sel = catSelect.value;
+                if (sel && subTypes[sel]) {
+                    subTypes[sel].forEach(function(st) {
+                        var o = document.createElement('option');
+                        o.value = st;
+                        o.textContent = st;
+                        subSelect.appendChild(o);
+                    });
+                }
+            }
+            catSelect.addEventListener('change', updateSubTypes);
+
+            /* ── Canvas image upload ── */
+            var input        = document.getElementById('imageFileInput');
+            var canvas       = document.getElementById('photoCanvas');
+            var prompt       = document.getElementById('canvasPrompt');
+            var preview      = document.getElementById('canvasPreview');
+            var previewImg   = document.getElementById('canvasPreviewImg');
+            var removeBtn    = document.getElementById('canvasRemoveBtn');
+            var browse       = document.getElementById('canvasBrowse');
+            var dragInd      = document.getElementById('canvasDragIndicator');
+            var infoBar      = document.getElementById('canvasInfoBar');
+            var fileName     = document.getElementById('canvasFileName');
+            var fileSize     = document.getElementById('canvasFileSize');
+
+            /* Browse click */
+            browse.addEventListener('click', function() { input.click(); });
+            canvas.addEventListener('click', function(e) {
+                if (!e.target.closest('.canvas-preview') && !e.target.closest('.canvas-remove-btn')) {
+                    input.click();
+                }
+            });
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+                return (bytes/(1024*1024)).toFixed(1) + ' MB';
+            }
+
+            function handleFile(file) {
+                if (!file) return;
+                var validTypes = ['image/jpeg','image/jpg','image/png','image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please upload JPG, PNG, or WEBP.');
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File must be under 5MB.');
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    prompt.style.display   = 'none';
+                    preview.style.display  = 'flex';
+                    infoBar.style.display  = 'flex';
+                    fileName.textContent   = file.name;
+                    fileSize.textContent   = formatBytes(file.size);
+                };
+                reader.readAsDataURL(file);
+            }
+
+            input.addEventListener('change', function() {
+                if (input.files && input.files[0]) handleFile(input.files[0]);
+            });
+
+            /* Drag & drop */
+            var dragCounter = 0;
+
+            canvas.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                dragCounter++;
+                canvas.classList.add('canvas--drag');
+                dragInd.classList.add('visible');
+            });
+
+            canvas.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    canvas.classList.remove('canvas--drag');
+                    dragInd.classList.remove('visible');
+                }
+            });
+
+            canvas.addEventListener('dragover', function(e) { e.preventDefault(); });
+
+            canvas.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dragCounter = 0;
+                canvas.classList.remove('canvas--drag');
+                dragInd.classList.remove('visible');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    input.files = e.dataTransfer.files;
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            /* Remove */
+            removeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                preview.style.display  = 'none';
+                prompt.style.display   = 'flex';
+                infoBar.style.display  = 'none';
+                input.value = '';
+                previewImg.src = '';
+            });
+
+        })();
+    </script>
+}

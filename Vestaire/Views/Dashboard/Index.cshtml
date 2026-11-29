@@ -1,0 +1,417 @@
+@using Vestaire.Models
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var recent = ViewBag.RecentUploads as List<WardrobeItem> ?? new List<WardrobeItem>();
+    int total = ViewBag.TotalItems ?? 0;
+    int favs = ViewBag.Favorites ?? 0;
+    int worn = ViewBag.CurrentlyWorn ?? 0;
+    int laundry = ViewBag.InLaundry ?? 0;
+    int pctFav = total > 0 ? favs * 100 / total : 0;
+    int pctWorn = total > 0 ? worn * 100 / total : 0;
+    int pctLaundry = total > 0 ? laundry * 100 / total : 0;
+    var wardrobeCats = ViewBag.WardrobeCategories as List<string> ?? new List<string>();
+    var catJson = System.Text.Json.JsonSerializer.Serialize(wardrobeCats);
+    var userCity = ViewBag.UserCity as string ?? "Lahore";
+    var mostWorn = ViewBag.MostWornItem as WardrobeItem;
+    var categoryCounts = ViewBag.CategoryCounts as List<Vestaire.Models.CategoryCount> ?? new List<Vestaire.Models.CategoryCount>();
+    var todayLook = ViewBag.TodayLook as Look;
+    var plans = ViewBag.Plans as List<Plan> ?? new List<Plan>();
+    var looks = ViewBag.Looks as List<Look> ?? new List<Look>();
+
+    var now = DateTime.Now;
+    var hour = now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    var userName = User.Identity?.Name ?? "User";
+    var year = now.Year;
+    var month = now.Month;
+    var firstDay = new DateTime(year, month, 1);
+    var daysInMonth = DateTime.DaysInMonth(year, month);
+    var startOffset = (int)firstDay.DayOfWeek;
+    var todayKey = now.ToString("yyyy-MM-dd");
+}
+
+<div class="dash-page">
+
+    <!-- ── GREETING HERO ── -->
+    <div class="dash-hero">
+        <div class="dash-hero__left">
+            <span class="dash-hero__greeting">@greeting,</span>
+            <h1 class="dash-hero__name">@userName</h1>
+            <p class="dash-hero__sub">Here's your wardrobe at a glance.</p>
+        </div>
+        <div class="dash-hero__right">
+            <a asp-controller="Wardrobe" asp-action="Create" class="btn-primary">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Add Item
+            </a>
+            <a asp-controller="Wardrobe" asp-action="Index" class="btn-ghost">Wardrobe</a>
+        </div>
+    </div>
+
+    <!-- ── STAT ROW ── -->
+    <div class="dash-stat-row">
+        <div class="dash-stat-card rv-fade" style="--d:0s">
+            <span class="dash-stat-card__num">@total</span>
+            <span class="dash-stat-card__label">Total Pieces</span>
+            <div class="dash-stat-card__bar"><div class="dash-stat-card__fill" style="width:100%"></div></div>
+        </div>
+        <div class="dash-stat-card rv-fade" style="--d:.06s">
+            <span class="dash-stat-card__num">@favs</span>
+            <span class="dash-stat-card__label">Favourites</span>
+            <div class="dash-stat-card__bar"><div class="dash-stat-card__fill dsf--fav" data-w="@pctFav"></div></div>
+        </div>
+        <div class="dash-stat-card rv-fade" style="--d:.12s">
+            <span class="dash-stat-card__num">@worn</span>
+            <span class="dash-stat-card__label">Wearing Today</span>
+            <div class="dash-stat-card__bar"><div class="dash-stat-card__fill dsf--worn" data-w="@pctWorn"></div></div>
+        </div>
+        <div class="dash-stat-card rv-fade" style="--d:.18s">
+            <span class="dash-stat-card__num">@laundry</span>
+            <span class="dash-stat-card__label">In Laundry</span>
+            <div class="dash-stat-card__bar"><div class="dash-stat-card__fill dsf--laundry" data-w="@pctLaundry"></div></div>
+        </div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    @{
+        var notifications = ViewBag.Notifications as List<Vestaire.Models.AppNotification> ?? new List<Vestaire.Models.AppNotification>();
+    }
+    @if (notifications.Any())
+    {
+        <div class="dash-notifications rv-fade" style="--d:.24s">
+            <div class="dash-card__label" style="margin-bottom: 1rem;">Recent Activity</div>
+            <div class="notif-list">
+                @foreach (var notif in notifications)
+                {
+                    <div class="notif-item @(notif.IsRead ? "" : "notif-item--unread")">
+                        <div class="notif-item__content">
+                            <span class="notif-item__title">@notif.Title</span>
+                            <span class="notif-item__message">@notif.Message</span>
+                            <span class="notif-item__time">@notif.CreatedAt.ToString("MMM d, h:mm tt")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- ── BODY GRID ── -->
+    <div class="dash-body">
+
+        <!-- LEFT COLUMN -->
+        <div class="dash-body__left">
+
+            <!-- TODAY'S LOOK — hero card -->
+            <div class="look-hero-card rv-fade" style="--d:.1s">
+                <div class="look-hero-card__meta">
+                    <span class="look-hero-card__date">@now.ToString("MMMM d, yyyy")</span>
+                    <span class="look-hero-card__tag">Today's Look</span>
+                </div>
+                @if (todayLook != null)
+                {
+                    <a asp-controller="Looks" asp-action="Edit" asp-route-id="@todayLook.Id" class="look-hero-card__body">
+                        <div class="look-hero-card__img">
+                            @if (!string.IsNullOrEmpty(todayLook.CanvasImageData))
+                            {
+                                <img src="@todayLook.CanvasImageData" alt="@todayLook.Name" />
+                            }
+                            else
+                            {
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 2L8 6H4V10L2 12L4 14V18H8L12 22L16 18H20V14L22 12L20 10V6H16L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                </svg>
+                            }
+                        </div>
+                        <div class="look-hero-card__info">
+                            <h2 class="look-hero-card__name">@todayLook.Name</h2>
+                            <span class="look-hero-card__detail">@todayLook.ItemIds.Count pieces · worn @todayLook.WearCount×</span>
+                        </div>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--mid); flex-shrink:0;">
+                            <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    </a>
+                }
+                else
+                {
+                    <div class="look-hero-card__body look-hero-card__body--empty">
+                        <span class="look-hero-card__empty-text">No look planned for today.</span>
+                        <a asp-controller="Looks" asp-action="Index" class="dash-pill-link">Plan a look →</a>
+                    </div>
+                }
+            </div>
+
+            <!-- WEATHER + MOST WORN side by side -->
+            <div class="dash-row-2">
+
+                <!-- WEATHER -->
+                <div class="dash-card rv-fade" id="weatherCard" style="--d:.16s">
+                    <div class="dash-card__label">Outside</div>
+                    <div class="weather-loading" id="weatherLoading">
+                        <div class="weather-spinner"></div>
+                        <span>Fetching…</span>
+                    </div>
+                    <div id="weatherLoaded" style="display:none">
+                        <div class="w2-main">
+                            <div>
+                                <div class="w2-temp-wrap">
+                                    <span class="w2-temp" id="wTemp"></span>
+                                    <span class="w2-unit">°C</span>
+                                </div>
+                                <p class="w2-city" id="wCity"></p>
+                                <p class="w2-desc" id="wDesc"></p>
+                            </div>
+                            <img class="w2-icon" id="wIcon" src="" alt="" />
+                        </div>
+                        <div class="w2-pills">
+                            <span class="w2-pill"><span id="wFeels"></span> feels</span>
+                            <span class="w2-pill"><span id="wHumidity"></span> hum.</span>
+                            <span class="w2-pill"><span id="wWind"></span></span>
+                        </div>
+                        <div class="w2-tip">
+                            <span class="w2-tip__label">Suggestion</span>
+                            <p class="w2-tip__text" id="wTip"></p>
+                            <div id="wCats"></div>
+                        </div>
+                    </div>
+                    <div id="weatherError" style="display:none" class="w2-error">Weather unavailable.</div>
+                </div>
+
+                <!-- MOST WORN -->
+                @if (mostWorn != null)
+                {
+                    <div class="dash-card rv-fade" style="--d:.2s">
+                        <div class="dash-card__label">Top Pick</div>
+                        <div class="mw2">
+                            <div class="mw2__img">
+                                @if (!string.IsNullOrEmpty(mostWorn.Image))
+                                {
+                                    <img src="/uploads/@mostWorn.Image" alt="@mostWorn.Name" />
+                                }
+                                else
+                                {
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5" />
+                                    </svg>
+                                }
+                            </div>
+                            <div class="mw2__info">
+                                <span class="mw2__name">@mostWorn.Name</span>
+                                @if (!string.IsNullOrEmpty(mostWorn.Brand))
+                                {
+                                    <span class="mw2__brand">@mostWorn.Brand</span>
+                                }
+                                <span class="mw2__count"><strong>@mostWorn.WearCount</strong>× worn</span>
+                                @if (mostWorn.LastWorn.HasValue)
+                                {
+                                    <span class="mw2__last">Last @mostWorn.LastWorn.Value.ToString("MMM d")</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <!-- CATEGORY CHART -->
+            @if (categoryCounts.Any())
+            {
+                <div class="dash-card rv-fade" style="--d:.26s">
+                    <div class="dash-card__label">Breakdown</div>
+                    <div class="chart2-wrap">
+                        <div class="chart2-bars" id="chartBars">
+                            @{
+                                var chartColors2 = new[] { "#c4956a", "#a87850", "#8b6040", "#d4aa84", "#e8c9a8", "#6a5040" };
+                            }
+                            @for (int ci = 0; ci < categoryCounts.Count; ci++)
+                            {
+                                var cat = categoryCounts[ci];
+                                var cp = total > 0 ? cat.Count * 100 / total : 0;
+                                var col = chartColors2[ci % chartColors2.Length];
+                                <div class="chart2-bar-col">
+                                    <span class="chart2-count">@cat.Count</span>
+                                    <div class="chart2-bar-track">
+                                        <div class="chart2-bar-fill" data-h="@cp" style="background:@col"></div>
+                                    </div>
+                                    <span class="chart2-name">@cat.Name.Substring(0, Math.Min(cat.Name.Length, 5))</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <!-- RIGHT COLUMN: CALENDAR -->
+        <div class="dash-body__right">
+            <div class="dash-card dash-cal-card rv-fade" style="--d:.13s">
+
+                <div class="dash-cal__head">
+                    <div>
+                        <div class="dash-card__label">Schedule</div>
+                        <span class="dash-cal__month">@firstDay.ToString("MMMM")</span>
+                        <span class="dash-cal__year">@year</span>
+                    </div>
+                    <a asp-controller="Plan" asp-action="Index" class="dash-pill-link">Full view →</a>
+                </div>
+
+                <div class="mini-cal-head">
+                    @foreach (var d in new[] { "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa" })
+                    {
+                        <span class="mini-cal-dn">@d</span>
+                    }
+                </div>
+
+                <div class="mini-cal-grid">
+                    @for (var i = 0; i < startOffset; i++)
+                    {
+                        <div class="mini-cal-cell mini-cal-cell--empty"></div>
+                    }
+                    @for (var d = 1; d <= daysInMonth; d++)
+                    {
+                        var dateKey = new DateTime(year, month, d).ToString("yyyy-MM-dd");
+                        var plan = plans.FirstOrDefault(p => p.DateKey == dateKey);
+                        var look = plan != null ? looks.FirstOrDefault(l => l.Id == plan.LookId) : null;
+                        var isToday = dateKey == todayKey;
+                        <a href="/Plan?month=@(year)-@(month.ToString("00"))&date=@dateKey"
+                           class="mini-cal-cell @(isToday ? "mini-cal-cell--today" : "") @(look != null ? "mini-cal-cell--has-look" : "")">
+                            <span class="mini-cal-num">@d</span>
+                            @if (look != null)
+                            {
+                                <span class="mini-cal-dot"></span>
+                            }
+                        </a>
+                    }
+                </div>
+
+                <!-- Upcoming looks -->
+                <div class="dash-divider"></div>
+                <div class="dash-card__label" style="margin-bottom:.8rem;">Upcoming</div>
+                @{
+                    var upcoming = plans
+                    .Where(p => string.Compare(p.DateKey, todayKey) >= 0)
+                    .OrderBy(p => p.DateKey)
+                    .Take(3)
+                    .ToList();
+                }
+                @if (upcoming.Any())
+                {
+                    <div class="upcoming-list">
+                        @foreach (var plan2 in upcoming)
+                        {
+                            var upLook = looks.FirstOrDefault(l => l.Id == plan2.LookId);
+                            var upDate = DateTime.TryParse(plan2.DateKey, out var pd) ? pd : (DateTime?)null;
+                            if (upLook == null) continue;
+                            <div class="upcoming-item">
+                                <div class="upcoming-item__date">
+                                    <span class="upcoming-item__day">@(upDate?.ToString("dd") ?? "--")</span>
+                                    <span class="upcoming-item__mon">@(upDate?.ToString("MMM") ?? "")</span>
+                                </div>
+                                <div class="upcoming-item__bar"></div>
+                                <div class="upcoming-item__info">
+                                    <span class="upcoming-item__name">@upLook.Name</span>
+                                    <span class="upcoming-item__meta">@upLook.ItemIds.Count pieces</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="dash-empty-text">No upcoming looks planned.</p>
+                    <a asp-controller="Plan" asp-action="Index" class="dash-pill-link">Plan now →</a>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+
+            /* Reveal */
+            document.querySelectorAll('.rv-fade').forEach(function(el) {
+                var ms = parseFloat(getComputedStyle(el).getPropertyValue('--d') || '0') * 1000;
+                setTimeout(function() { el.classList.add('in'); }, ms);
+            });
+
+            /* Stat bars */
+            document.querySelectorAll('.dash-stat-card__fill').forEach(function(bar) {
+                var w = bar.dataset.w || '0';
+                bar.style.width = '0%';
+                requestAnimationFrame(function() {
+                    setTimeout(function() {
+                        bar.style.transition = 'width 1.2s cubic-bezier(.22,1,.36,1)';
+                        bar.style.width = w + '%';
+                    }, 300);
+                });
+            });
+
+            /* Vertical bar chart */
+            document.querySelectorAll('.chart2-bar-fill').forEach(function(bar) {
+                var h = bar.dataset.h || '0';
+                bar.style.height = '0%';
+                requestAnimationFrame(function() {
+                    setTimeout(function() {
+                        bar.style.transition = 'height 1.2s cubic-bezier(.22,1,.36,1)';
+                        bar.style.height = h + '%';
+                    }, 400);
+                });
+            });
+
+            /* Weather */
+            var wardrobeCats = @Html.Raw(catJson);
+
+            function getOutfitTip(temp, main, cats) {
+                function has(c) { return cats.some(function(x){ return x && x.toLowerCase().indexOf(c.toLowerCase()) !== -1; }); }
+                var tip = '', s = [];
+                if (temp < 5)       { tip = "Freezing — layer up heavily.";          s = ['Coats','Sweaters','Boots']; }
+                else if (temp < 12) { tip = "Cold — a warm jacket is essential.";     s = ['Jackets','Sweaters','Jeans']; }
+                else if (temp < 18) { tip = "Cool — a light layer works well.";       s = ['Cardigans','Shirts','Trousers']; }
+                else if (temp < 24) { tip = "Perfect — smart casual is ideal.";       s = ['Shirts','Jeans','Dresses']; }
+                else if (temp < 30) { tip = "Warm — go light and breathable.";        s = ['T-Shirts','Shorts','Dresses']; }
+                else                { tip = "Very hot — minimal breathable fabrics."; s = ['T-Shirts','Shorts','Sandals']; }
+                if (main==='Rain'||main==='Drizzle'||main==='Thunderstorm') { tip="Rain — waterproof layers."; s=['Raincoats','Jackets','Boots']; }
+                if (main==='Snow') { tip="Snow — bundle up."; s=['Coats','Boots','Sweaters']; }
+                return { tip: tip, suggested: s.filter(has) };
+            }
+
+            function loadWeather() {
+                var city = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(userCity));
+                var url  = '/api/weather' + (city ? '?city=' + encodeURIComponent(city) : '');
+                fetch(url, { credentials: 'same-origin' })
+                    .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+                    .then(function(d) {
+                        var temp = Math.round(d.main.temp * 10) / 10;
+                        document.getElementById('wTemp').textContent     = temp;
+                        document.getElementById('wCity').textContent     = d.name + ', ' + d.sys.country;
+                        document.getElementById('wDesc').textContent     = d.weather[0].description;
+                        document.getElementById('wFeels').textContent    = Math.round(d.main.feels_like) + '\u00B0';
+                        document.getElementById('wHumidity').textContent = d.main.humidity + '%';
+                        document.getElementById('wWind').textContent     = Math.round(d.wind.speed * 3.6) + ' km/h';
+                        document.getElementById('wIcon').src = 'https://openweathermap.org/img/wn/' + d.weather[0].icon + '@@2x.png';
+                        var result = getOutfitTip(temp, d.weather[0].main, wardrobeCats);
+                        document.getElementById('wTip').textContent = result.tip;
+                        var catsEl = document.getElementById('wCats');
+                        if (result.suggested.length) {
+                            catsEl.innerHTML = result.suggested.map(function(c){ return '<span class="weather-cat-badge">'+c+'</span>'; }).join('');
+                        }
+                        document.getElementById('weatherLoading').style.display = 'none';
+                        document.getElementById('weatherLoaded').style.display  = 'block';
+                    })
+                    .catch(function() {
+                        document.getElementById('weatherLoading').style.display = 'none';
+                        document.getElementById('weatherError').style.display   = 'block';
+                    });
+            }
+
+            loadWeather();
+        })();
+    </script>
+}

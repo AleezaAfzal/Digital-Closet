@@ -1,0 +1,156 @@
+﻿@{
+    ViewData["Title"] = "Sign Up";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-page">
+    <div class="auth-bg"></div>
+    <div class="auth-overlay"></div>
+
+    <div class="auth-wrap">
+
+        <!-- Left — brand -->
+        <div class="auth-brand">
+            <div class="auth-brand__inner">
+                <p class="auth-brand__eyebrow">Get started</p>
+                <h1 class="auth-brand__title">Vestaire</h1>
+                <p class="auth-brand__sub">
+                    Organize, style,<br><em>and track.</em>
+                </p>
+                <div class="auth-ring-wrap">
+                    <div class="auth-ring" id="authRing">
+                        <svg viewBox="0 0 200 200" class="auth-ring-svg">
+                            <defs>
+                                <path id="arp" d="M100,100 m-75,0 a75,75 0 1,1 150,0 a75,75 0 1,1 -150,0" />
+                            </defs>
+                            <text class="auth-ring-text">
+                                <textPath href="#arp" startOffset="0%">
+                                    VESTAIRE · YOUR WARDROBE · REIMAGINED ·
+                                </textPath>
+                            </text>
+                        </svg>
+                        <div class="auth-ring-center">V</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right — form -->
+        <div class="auth-form-col">
+            <div class="auth-form-inner">
+
+                <span class="auth-tag">Create Account</span>
+
+                @if (ViewBag.Error is string error)
+                {
+                    <div class="auth-alert">@error</div>
+                }
+
+                <form method="post" class="auth-form" novalidate>
+
+                    <div class="auth-field">
+                        <label class="auth-label" for="regName">Full Name</label>
+                        <input id="regName" name="fullName" type="text"
+                               class="auth-input" placeholder="Name"
+                               autocomplete="name" />
+                    </div>
+
+                    <div class="auth-field">
+                        <label class="auth-label" for="regEmail">Email</label>
+                        <input id="regEmail" name="email" type="email"
+                               class="auth-input" placeholder="Email"
+                               autocomplete="email" />
+                    </div>
+
+                    <!-- Password row — two fields side by side on wider screens -->
+                    <div class="auth-field-row">
+                        <div class="auth-field">
+                            <label class="auth-label" for="regPassword">Password</label>
+                            <input id="regPassword" name="password" type="password"
+                                   class="auth-input" placeholder="Create Password"
+                                   autocomplete="new-password"
+                                   oninput="checkStrength(this.value)" />
+                            <!-- Strength bar -->
+                            <div class="strength-track">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+                            <span class="strength-label" id="strengthLabel"></span>
+                        </div>
+
+                        <div class="auth-field">
+                            <label class="auth-label" for="regConfirm">Confirm Password</label>
+                            <input id="regConfirm" name="confirmPassword" type="password"
+                                   class="auth-input" placeholder="Password"
+                                   autocomplete="new-password"
+                                   oninput="checkMatch()" />
+                            <span class="match-label" id="matchLabel"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="auth-submit">Create Account</button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a asp-controller="Account" asp-action="Login" class="auth-link">Log in</a>
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        /* ── Spinning ring ── */
+        const ring = document.getElementById('authRing');
+        let deg = 0, last = 0;
+        (function raf(ts) {
+            deg += (ts - last) * 0.025;
+            if (ring) ring.style.transform = `rotate(${deg}deg)`;
+            last = ts;
+            requestAnimationFrame(raf);
+        })(0);
+
+        /* ── Password strength ── */
+        function checkStrength(val) {
+            const fill  = document.getElementById('strengthFill');
+            const label = document.getElementById('strengthLabel');
+            let score = 0;
+            if (val.length >= 8)              score++;
+            if (/[A-Z]/.test(val))            score++;
+            if (/[0-9]/.test(val))            score++;
+            if (/[^A-Za-z0-9]/.test(val))     score++;
+
+            const levels = [
+                { w: '0%',   color: 'transparent', text: '' },
+                { w: '25%',  color: '#c0634a',      text: 'Weak' },
+                { w: '50%',  color: '#c4956a',      text: 'Fair' },
+                { w: '75%',  color: '#a88a5a',      text: 'Good' },
+                { w: '100%', color: '#7a5230',      text: 'Strong' },
+            ];
+            const l = levels[score];
+            fill.style.width       = l.w;
+            fill.style.background  = l.color;
+            label.textContent      = l.text;
+            label.style.color      = l.color;
+        }
+
+        /* ── Password match ── */
+        function checkMatch() {
+            const pw  = document.getElementById('regPassword').value;
+            const cf  = document.getElementById('regConfirm').value;
+            const lbl = document.getElementById('matchLabel');
+            if (!cf) { lbl.textContent = ''; return; }
+            if (pw === cf) {
+                lbl.textContent = '✓ Passwords match';
+                lbl.style.color = '#7a5230';
+            } else {
+                lbl.textContent = '✗ Does not match';
+                lbl.style.color = '#c0634a';
+            }
+        }
+    </script>
+}
